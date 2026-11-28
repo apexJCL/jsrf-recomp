@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 DATA_EXT = (
     "xbe iso xiso bmp png wav sav pack xpr xwb adx sfd ipk xsv xmv rws awd ppm raw "
-    "dmg exe pdb nsi tar ico icns"
+    "dmg exe pdb nsi tar ico icns xtd"
 ).split()
 
 # The game.toml values the samples are built from, with the CLI's defaults.
@@ -34,6 +34,7 @@ KEYS = {
     ("pipeline", "out"): "analysis",
     ("build", "windows_dir"): "build-win",
     ("build", "macos_dir"): "build",
+    ("build", "linux_dir"): "build-linux",
 }
 
 SAMPLES = (
@@ -48,6 +49,7 @@ SAMPLES = (
     "@out@/x",
     "@windows_dir@/x",
     "@macos_dir@/x",
+    "@linux_dir@/x",
     "build-x/x",
     "build-logs/x",
     ".venv/x",
@@ -67,6 +69,8 @@ SAMPLES = (
     "game.toml.bak",
     "game.toml.bak-20261016",
     "a/hud-pack.toml",
+    "a/textures-pack.toml",
+    "config/enhance-textures.local.toml",
     "a/CACHE/x",
     ".claude/settings.local.json",
     "CLAUDE.local.md",

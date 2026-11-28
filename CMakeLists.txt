@@ -74,6 +74,9 @@ set(GAME_SOURCES
     src/recomp_manual.c
     src/fixes/dj_stage_word.c
     src/fixes/mission_buffer.c
+    src/fixes/adx_helper_yield.c
+    src/mods/orbit_cam.c
+    src/mods/orbit_cam_logic.c
     # Add game-specific sources here, e.g.:
     # src/asset_loader.c
     # src/custom_renderer.c
@@ -172,6 +175,20 @@ target_include_directories(mission_buffer_test PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src/recomp
 )
 add_test(NAME mission_buffer COMMAND mission_buffer_test)
+add_executable(adx_helper_yield_test tests/adx_helper_yield_test.c src/fixes/adx_helper_yield.c)
+target_include_directories(adx_helper_yield_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/recomp
+)
+add_test(NAME adx_helper_yield COMMAND adx_helper_yield_test)
+# mod.orbit_cam's maths (the stick, the recentre modes, the tilt), which runs
+# with no game: ctest in the build.
+add_executable(orbit_cam_test tests/orbit_cam_test.c src/mods/orbit_cam_logic.c)
+target_include_directories(orbit_cam_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/mods)
+if(NOT MSVC)
+    target_link_libraries(orbit_cam_test PRIVATE m)
+endif()
+add_test(NAME orbit_cam COMMAND orbit_cam_test)
 
 # The lifter writes compares as `if ((a == b))`, which Clang (Apple clang and
 # llvm-mingw alike) flags as -Wparentheses-equality once per site: tens of

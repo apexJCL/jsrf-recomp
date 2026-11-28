@@ -1,0 +1,101 @@
+# The Dogenzaka entry benchmark, for `skates bench-matrix` and
+# scripts/title_segments.py. A pad replay loads an in-game save made just
+# before Dogenzaka, skates into the area and through its intro cutscene,
+# then strolls the first part of the area for about 85 s and pauses.
+#
+# A Deck-only scene. The save and the replay are the player's own and
+# never go in git: they are one host-side seed, the Deck's <dir>/hdd-seed,
+# with the save in UDATA, a primed shader cache in ShaderCache/dxbc, and
+# the replay as dogenzaka.pad at its top level, beside SOURCE.txt, where the
+# runtime looks at nothing. The runner copies the seed to <run>/hdd and
+# starts the game in <run>, so the replay is read by a relative path, and
+# save = "hdd" points RECOMP_SAVE_DIR at that copy. The save never goes to
+# the PC or the Mac, so the scene has no other host.
+#
+# save = "hdd" needs xboxrecomp-cli a9c0b97 or later. The CLI pinned in
+# game.toml (v0.21.0) predates it and ignores the key without a word: the
+# run then boots on an empty save dir and the replay drives the title.
+# Until the pin moves, run bench-matrix with
+# XBOXRECOMP_CLI_DIR=<workspace>/xboxrecomp-cli in the command's env.
+#
+# The replay is timed by flip (pad_record's f<flip> steps), so its content
+# lands on the same guest flips in every run, slow or fast, cold or warm.
+# The segments below are cut by flip for that reason; bench-matrix's own
+# window starts at a time after the first flip, which a cold run's longer
+# loads shift.
+
+arm_id = "s{scale}-a{aniso}"
+# The tracker item Deck series' settings (Deck display ratio,
+# linear filter, spin pacing, no host input but the replay). bench-matrix's
+# run_env adds pacing=all and the [profile] keys to RECOMP_TRACE.
+env = { RECOMP_TRACE = "flip,metal_prof,d3d11_prof=all", RECOMP_DEBUG = "pad_script=@hdd/dogenzaka.pad", RECOMP_DISPLAY_ASPECT = "16:10", RECOMP_PRESENT_FILTER = "linear", RECOMP_PRESENT_PACING = "spin", RECOMP_PRESENT_SURFACE = "window", RECOMP_KEYBOARD = "0", RECOMP_MOUSE = "0", RECOMP_MENU = "0", RECOMP_OVERLAY_STATS = "0" }
+
+[scene]
+name = "jsrf-dogenzaka"
+run_s = 135          # RECOMP_WINDOW_QUIT_AFTER: the replay pauses at ~126 s
+# The window from the save-loaded Deck probe (2026-11-11): the cutscene
+# runs flips 2100-2663 (36-45.5 s after the first flip), the stroll
+# 2663-7660 (45.5-125.5 s). It opens in the cutscene, counts it as warmup,
+# and closes 5 s before the pause, slack for a cold run's longer loads.
+duration_s = 82      # 38-120 s
+warmup_s = 8         # the cutscene's tail; the steady part is the stroll
+quiet_ignore = ["skates_recomp"]
+slow_fps = 50
+save = "hdd"         # RECOMP_SAVE_DIR = the run's hdd copy, which holds the save
+
+[scene.start]
+# The title (500-600 batches a flip) comes before the area, so no batch
+# edge finds the area: the window opens at a time after the first flip.
+fallback_s = 38
+
+[[segment]]
+name = "cutscene"    # Dogenzaka's intro cutscene, ~100-160 batches a flip
+from_flip = 2100
+to_flip = 2663       # the replay's first stick step
+[[segment]]
+name = "stroll"      # skating the area until the replay pauses
+# The replay does not always skate the same line: in 3 of 12 Deck runs
+# (2026-11-11) the stroll drew a lighter path (draws p50 218 against 282,
+# walk 6.2 ms against 7.2). Compare runs by draws before comparing speed.
+from_flip = 2663
+to_flip = 7660
+
+[profile]
+hz = 250
+delay_s = 45
+spin_functions = ["sub_001912A0", "sub_0013B180", "sub_0013B180_gen", "jsrf_adx_helper"]
+
+[[axis]]
+name = "scale"
+values = [1, 2]
+config = "render.scale"
+stock = 1
+display = ["1x", "2x"]
+
+[[axis]]
+name = "aniso"
+values = [0, 16]
+config = "render.aniso"
+stock = 0
+display = ["aniso off", "aniso 16"]
+
+# Warm: the seed's primed DXBC cache, Mesa's disk cache as the Deck keeps it.
+[hosts.deck]
+kind = "proton"
+backend = "d3d11"
+profile = { hz = 100 }
+
+# Cold: every shader compiled in the run. The DXBC cache off (the tracker item
+# measured off and an empty cache alike: a 1.13 s load gap against
+# 1.17-1.38 s, the compiler's own spread) and no Mesa disk cache. DXVK's
+# own pipeline state cache is not a factor: the DXVK in GE-Proton11-7
+# (v3.1) has none, nor a DXVK_STATE_CACHE key. A cold run's longer loads
+# push the stroll later in wall time; one more than ~9 s slower than the
+# probe ends at run_s before flip 7660, and its stroll reads cut short. A
+# host of its own, so its runs land in ROOT/deck-cold and never mix with
+# the warm ones; the local TOML gives it the same [deck] paths.
+[hosts.deck-cold]
+kind = "proton"
+backend = "d3d11"
+profile = { hz = 100 }
+env = { RECOMP_DXBC_CACHE = "0", MESA_SHADER_CACHE_DISABLE = "true" }

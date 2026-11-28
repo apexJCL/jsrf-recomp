@@ -53,6 +53,7 @@ typedef void (*recomp_func_t)(void);
  * name the same object. Hand-written code names them g_eax, g_esp, ...: the
  * bare aliases are for generated files only. */
 #include "gen/recomp_types.h"
+#include "mods/orbit_cam.h"
 
 /* ── Manual function overrides ─────────────────────────────── */
 
@@ -226,4 +227,64 @@ extern void jsrf_mission_buffer_free(void);
 void sub_00145A5D(void)
 {
     jsrf_mission_buffer_free();
+}
+
+/* CRI ADX's lock helper thread, whose idle loop yields its host core where
+ * guest priorities do not exclude (fix.adx_helper_yield,
+ * fixes/adx_helper_yield.c). Its [FIX] line is printed from
+ * readInput's wrapper below, on the main thread: the helper itself must not
+ * take the CRT's stream lock, since the unlock may suspend it there. */
+extern void sub_0013B180_gen(void);
+extern void jsrf_adx_helper(void);
+int jsrf_adx_helper_report(void);
+
+void sub_0013B180(void)
+{
+    jsrf_adx_helper();
+}
+
+/* The mods' frame (mods/orbit_cam.c): the toolkit's mods run from
+ * xbox_mod_frame, which must be called once per guest frame on the logic
+ * thread. readInput (sub_000659C0) is the one call each pass of the main
+ * loop makes (sub_00013F80: from IdleSub before the acts, or alone while
+ * the loop idles), and after it the pad record the orbit reads is this
+ * tick's. No hook fits: a hook does not run while every mod is off, and
+ * the frame must still run then for the Mods page to turn one on.
+ * The frame runs with readInput's return registers live (g_eax and the
+ * rest go back to its caller): a mod's guest_call saves and restores every
+ * guest register (mod.h), and a mod that writes them directly breaks
+ * readInput's caller. */
+extern void sub_000659C0_gen(void);
+#if defined(RECOMP_ENV_HAVE_ENHANCE_KEYS) && defined(__has_include)
+#  if __has_include("mod.h")
+#    define JSRF_MOD_FRAME 1
+void xbox_mod_frame(void);   /* mod.h, which the register macros here rename */
+#  endif
+#endif
+
+void sub_000659C0(void)
+{
+    RECOMP_ABI_CALL(0x000659C0u, sub_000659C0_gen);
+    (void)jsrf_adx_helper_report();
+#ifdef JSRF_MOD_FRAME
+    xbox_mod_frame();
+#endif
+}
+
+/* The CPlayer exec (ecx player), wrapped for mods/orbit_cam.c's first
+ * person on a button. It cannot take a hook slot: the analysis gives
+ * sub_00080320 (a 0x1C-byte destructor that ends in ret 4 at 0x8033B) an
+ * extent running past this entry, so the CLI refuses the hook as one that
+ * would miss runs. The helpers do nothing while the mod is off. */
+extern void sub_00080340_gen(void);
+
+void sub_00080340(void)
+{
+    uint32_t player = g_ecx;
+    struct orbit_cam_hid hid;
+    int on = orbit_cam_player_pre(player, &hid);
+
+    RECOMP_ABI_CALL(0x00080340u, sub_00080340_gen);
+    if (on)
+        orbit_cam_player_post(player, &hid);
 }

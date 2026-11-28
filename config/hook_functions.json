@@ -1,0 +1,62 @@
+{
+ "version": 1,
+ "mods": {
+  "hook_functions": [
+   "0x000A5B60",
+   "0x000A3360",
+   "0x000A35E0",
+   "0x000A3890",
+   "0x000A76E0"
+  ],
+  "signatures": {},
+  "st0": [],
+  "no_st0": []
+ },
+ "functions": [
+  {
+   "entry": "0x000A5B60",
+   "va": "0x000A5B60",
+   "name": "sub_000A5B60",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "walk"
+  },
+  {
+   "entry": "0x000A3360",
+   "va": "0x000A3360",
+   "name": "sub_000A3360",
+   "signature": "",
+   "ret_pop": 8,
+   "x87": false,
+   "x87_from": "walk"
+  },
+  {
+   "entry": "0x000A35E0",
+   "va": "0x000A35E0",
+   "name": "sub_000A35E0",
+   "signature": "",
+   "ret_pop": 8,
+   "x87": false,
+   "x87_from": "walk"
+  },
+  {
+   "entry": "0x000A3890",
+   "va": "0x000A3890",
+   "name": "sub_000A3890",
+   "signature": "",
+   "ret_pop": 8,
+   "x87": false,
+   "x87_from": "walk"
+  },
+  {
+   "entry": "0x000A76E0",
+   "va": "0x000A76E0",
+   "name": "sub_000A76E0",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "walk"
+  }
+ ]
+}

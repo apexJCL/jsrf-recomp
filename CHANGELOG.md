@@ -2,11 +2,18 @@
 
 What changed for players in each release, newest first, in the style of
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). A release tag's
-section is its GitHub release notes: before tagging v1.0.0, add
-`## [1.0.0] - YYYY-MM-DD` with the changes (Added, Changed, Fixed,
+section is its GitHub release notes: before tagging vYYYY.MM.N, add
+`## [YYYY.MM.N] - YYYY-MM-DD` with the changes (Added, Changed, Fixed,
 Removed). .github/workflows/release-wizard.yml stops when the tag has none.
 
 ## [Unreleased]
+
+## [2026.11.3] - 2026-11-27
+
+**Jet Set Radio Future, from the title screen into the garage and out
+onto Dogenzaka Hill, on Windows, macOS and natively on Linux.** The first
+tagged release. It is an early port: a full play-through has not been
+tried.
 
 ### Changed
 - **The cache partition lives in memory** (`storage.ram_cache = true`, the
@@ -41,8 +48,13 @@ Removed). .github/workflows/release-wizard.yml stops when the tag has none.
   needs no change.
 
 ### Added
-- The game runs on macOS (Metal), the Steam Deck (Proton) and Windows
-  (Direct3D 11): it boots to the title screen, and with a controller it
+- **Native Linux.** A native Linux build of the Direct3D 11 renderer
+  (dxvk-native), so SteamOS no longer needs Proton. `install.sh` copies
+  an existing Proton install's saves and settings over.
+- **The build wizard.** Download `skates-wizard-*` for your system, point
+  it at your disc image, and it builds and installs the game.
+- The game runs on Windows (Direct3D 11), macOS (Metal), and natively
+  on Linux and the Steam Deck: it boots to the title screen, and with a controller it
   goes into the garage and out onto Dogenzaka Hill. It is an early port: a
   full play-through has not been tried.
 - **An in-game menu**: F10, Guide+A or Back+L3 held for a moment (and an
@@ -57,3 +69,38 @@ Removed). .github/workflows/release-wizard.yml stops when the tag has none.
 - Options in `config.toml`: render scale (up to 4x), anisotropic filtering,
   the present filter and fullscreen. The game draws as stock until you set
   one.
+- **Orbit camera** (a mod, off by default): the right stick swings the
+  camera around the player, 360 degrees while skating, and it eases back
+  behind the player after a delay.
+- Vsync (`present.vsync`) and a master volume (`audio.volume`, Audio
+  page) on the menu; holding Back+L3 opens the menu as in every game.
+
+### Fixed
+- The ADX sound helper no longer spins a CPU core while it waits: on
+  native Linux its CPU pressure drops from 48% to about 1%.
+- The menu no longer loads the shader library on the pad thread, which
+  dropped the pad on the Steam Deck.
+- A pad button held while the game boots no longer fires on the first
+  frame.
+
+### For developers
+
+- **Pins:** xboxrecomp-cli v0.23.0 and toolkit blinx2-v0.16.0, up from
+  v0.17.0 and blinx2-v0.10.0.
+- The `[xbe] region`, `version` and `title` keys, which older CLIs
+  refused, name the reference release.
+- The run-ahead walker the toolkit now turns on stays off for this game.
+- **Toolkit blinx2-v0.16.0:** the dxvk-native D3D11 backend for Linux
+  and librashader's D3D11 runtime there; the occlusion settle on the GPU;
+  the checkpoint and semaphore defers, on by default; walker decode trims;
+  `d3d11_prof` GPU timestamps and `host_prof`; PNG frame dumps on writer
+  threads; `recomp --trace-stores`; `RECOMP_TRACE=suspend`; flags assigned
+  at joins the recompiler cannot follow; the NOTICE's LGPL list and the
+  patched librashader.so.
+- **CLI v0.23.0:** `package` for native Linux, with the migration from a
+  Proton install; `.recomp.json` for recomp.fyi; `doctor` warns on menu
+  drift; `disc run` and `disc list`; `bench golden` ships hdd seeds and
+  pad files to native Windows hosts; the build wizard's redesign (welcome,
+  update path, help report); `enhance` packs v4 to v6 (recolour, mips,
+  detile, dering, tone flattening); `report` replays menu bug reports; a
+  disk-floor guard.

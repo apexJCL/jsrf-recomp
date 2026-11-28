@@ -28,8 +28,10 @@ hz = 250
 delay_s = 40         # from process start: the sampler covers the title
 # The title's two busy-wait loops: D3D's KickOff spin on the PFB
 # flush bit and CRI ADX's helper spinner. collect reports their share of
-# the profile as the spin share, apart from the real work.
-spin_functions = ["sub_001912A0", "sub_0013B180"]
+# the profile as the spin share, apart from the real work. Names match
+# exactly: fix.adx_helper_yield runs the helper's loop in
+# jsrf_adx_helper and keeps the generated body as sub_0013B180_gen.
+spin_functions = ["sub_001912A0", "sub_0013B180", "sub_0013B180_gen", "jsrf_adx_helper"]
 
 # A Deck run either opens well or in a slow mode, and the first 20 s show
 # which: 41.0-45.4 fps in a slow run against 56.45-57.45 in a good one

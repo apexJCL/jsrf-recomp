@@ -2,6 +2,8 @@
 # draws as stock. present.surface = "auto" differs from stock only under
 # gamescope, where it means "internal". The cache partition lives in memory
 # (storage.ram_cache: the game sees the same files, the host disk is spared).
+# The in-game menu is on: closed, it changes no frame; the game loses only
+# the presses of the chords that open it.
 # The game reads this file on each launch, beside its executable; it is
 # never copied, and an update replaces it, so new keys and defaults reach
 # you. Do not edit it: put the keys you change in config/config.toml (copy
@@ -16,6 +18,9 @@ scale = 1                 # internal resolution factor: 1 (stock 640x480), 2, 3,
                           # ignores it)
 aniso = 0                 # anisotropic filtering on mipmapped textures: 0 (stock,
                           # off) or 2..16 (Metal and Direct3D 11)
+ao_suited = false         # the cel-shaded art does not suit ambient occlusion
+                          # (render.ao): the menu says so; the option stays
+                          # off unless turned on
 
 [display]
 aspect = "4:3"            # only 4:3 so far
@@ -33,6 +38,14 @@ surface = "auto"          # "auto": the frame-sized surface goes to gamescope fo
                           # it to scale when the SteamOS launcher says it runs
                           # there (Steam's FSR needs scale = 1 on a Deck);
                           # "window" (the old behaviour) or "internal"
+# shader = "none"         # a slang preset in place of the final present (Metal
+                          # and Direct3D 11): "crt-lottes", "crt-lottes-fast",
+                          # "crt-hyllian", "fsr" (an upscaler) or a .slangp
+                          # path; "none" is stock. Also on the menu's Shaders
+                          # page
+# profile = "none"        # a shader profile, config/shader-profiles/<name>.toml,
+                          # saved from the menu's Shaders page; "none" is stock.
+                          # When set in the same file it wins over shader
 
 [menu]
 enabled = true            # the in-game menu over the game: F10, Guide+A or
@@ -44,10 +57,9 @@ enabled = true            # the in-game menu over the game: F10, Guide+A or
                           # Buttons > R4 > Keyboard > F10). The game keeps
                           # running behind it and gets no input. Save writes
                           # only what you changed to config/config.toml.
-                          # Closed, it changes no frame; the game loses only
-                          # the presses of the chords that open it. false:
-                          # no menu; with the strip off too, no binding
-                          # below is read
+                          # false (the toolkit's default): no menu; with the
+                          # strip off too, no binding under [input.actions]
+                          # is read
 
 [overlay]
 stats = false             # the stats strip in the window's top right corner (fps,
@@ -68,11 +80,17 @@ ram_cache = true          # the cache partition (Z:) in memory, capped at the
 # under [input.actions] in config/config.toml: it replaces this line whole.
 # Reference: the toolkit's docs/runtime/config.md, "Host actions".
 menu.open = ["F10", "guide+a", "paddle1", "back+left_thumb@400"]
-                          # the toolkit's three, plus Back+L3 held 0.4 s for
-                          # hosts that never pass Guide on (the Xbox Game Bar
-                          # on Windows, Steam under Proton). The game ignores
-                          # a lone Back or L3 press in play
-overlay.stats = "F3"      # toggles the stats strip; no key of the game's
+                          # the toolkit's defaults, written out for a build on
+                          # a toolkit from before Back+L3 was one of them.
+                          # Back+L3 is for hosts that never pass Guide on
+                          # (SteamOS, the Xbox Game Bar on Windows, Steam
+                          # under Proton). A lone Back or L3 press reaches
+                          # the game, and so does the first of the two until
+                          # the second is down; while both are down the game
+                          # sees neither, and held 0.4 s they open the menu
+overlay.stats = "F3"      # toggles the stats strip; no key of the game's.
+                          # A toolkit default, written out for a build on a
+                          # toolkit from before F3 was one
 
 [fix]
 dj_stage_word = true      # the stage after the DJ event: use the word cached at
@@ -85,3 +103,48 @@ mission_buffer = true     # a loader release keeps the mission buffer the
                           # frees it there, this build's can). false runs the
                           # original free, which can hang on the loading
                           # screen or crash
+adx_helper_yield = true   # CRI ADX's lock helper hands its CPU core back
+                          # while it idles, where thread priorities do not
+                          # keep it behind the game (Proton, macOS). false
+                          # runs the original spin, which can take half the
+                          # game's core and cost frames
+
+# [mods]
+# "orbit_cam.enable" = "off"      # "on": the right stick turns and tilts the
+#                                 # chase camera while skating, steering
+#                                 # holds the view a push began in, each move
+#                                 # can frame the camera, and first person
+#                                 # moves to a button; also on the
+#                                 # menu's Mods page, with the settings below
+# "orbit_cam.speed_x" = 180       # turn speed at a full push, deg/s (30 .. 540)
+# "orbit_cam.speed_y" = 90        # tilt speed, deg/s (15 .. 360)
+# "orbit_cam.invert_x" = false
+# "orbit_cam.invert_y" = false
+# "orbit_cam.dead_zone" = 0.15    # 0 .. 0.5 of the stick's reach
+# "orbit_cam.pitch" = true        # false: the stick only turns
+# "orbit_cam.recentre" = "follow" # "follow", "hold" or "return"; hold hands
+#                                 # back to the stock camera at its own rate
+#                                 # and keeps the tilt
+# "orbit_cam.recentre_delay" = 2.0  # s with the stick left alone (0 .. 5)
+# "orbit_cam.recentre_fade" = 1.0  # s the hand-back to the auto camera
+#                                 # eases in over after the delay (0 .. 3;
+#                                 # 0: the full speed at once)
+# "orbit_cam.recentre_speed" = 60  # deg/s once the fade is through (30 .. 360)
+# "orbit_cam.steering" = "held"   # "held": a left-stick push steers against
+#                                 # the view it began in; "camera": stock
+# "orbit_cam.steering_catch_up" = 45  # deg/s a held push's direction follows
+#                                 # the view once the camera is back to
+#                                 # auto (0 .. 180; 0: never)
+# Per-move framing, each 0 (stock) by default:
+# "orbit_cam.grind_height" = 0    # units the camera rises grinding (-10 .. 20)
+# "orbit_cam.wall_look" = 0       # deg on a wall ride (-45 .. 45): > 0 looks
+#                                 # along the wall toward the travel, off
+#                                 # it; < 0 onto the wall
+# "orbit_cam.descend_pull" = 0    # units the camera pulls back falling off
+#                                 # a vert ramp, as the fall speeds up (0 .. 30)
+# "orbit_cam.descend_tilt" = 0    # deg it rises to look down then (0 .. 40)
+# "orbit_cam.slope_follow" = 0    # 0 .. 1 of a slope's angle the camera
+#                                 # tilts with while skating it
+# "orbit_cam.move_blend" = 0.3    # s a move's framing blends in or out (0 .. 2)
+# "orbit_cam.fpv_button" = "r3"   # "r3", "l3", "back", "white", "black" or
+#                                 # "stick" (the stock full push)

@@ -1,0 +1,91 @@
+# The title intro benchmark, for `skates bench-matrix` and
+# scripts/title_segments.py. Boot with no input: the SEGA and Smilebit
+# cards and the movie (3-4 batches a flip, ~42 s), then the 3D title city
+# coming in with the JSRF logo, then the title with PRESS START. Every boot
+# plays it the same way, so it is a repeatable speed test from the first
+# flip, where title.toml measures only the title after the intro.
+# The Deck showed 30 fps here (build 1606, Steam overlay).
+
+arm_id = "s{scale}-a{aniso}"
+# One trace for every host: bench-matrix's run_env adds pacing=all and the
+# [profile] sampler keys to the scene's RECOMP_TRACE, but a host table's env
+# replaces keys whole after that, so a host RECOMP_TRACE would drop them.
+# Each backend reads only its own prof key.
+env = { RECOMP_TRACE = "flip,metal_prof,d3d11_prof=all" }
+
+[scene]
+name = "jsrf-intro"
+run_s = 105          # RECOMP_WINDOW_QUIT_AFTER: ~3 s boot, 42 s intro, 55 s of title, 5 s spare
+duration_s = 55      # bench-matrix's window: the title, from the start edge
+warmup_s = 0
+quiet_ignore = ["skates_recomp"]
+slow_fps = 50
+
+[scene.start]
+# The title's first flip has ~500 batches; the cards and the movie never
+# reach 100.
+min_batches = 100
+hold_flips = 30
+fallback_s = 43
+
+# The segments title_segments.py splits a run into, from an anchor:
+# "first" is the first flip, "start" the [scene.start] edge above.
+[[segment]]
+name = "intro"       # the cards and the movie
+anchor = "first"
+from_s = 1           # past the first flips' load stalls
+to_s = 40            # the fade to the title starts about 41 s in
+
+[[segment]]
+name = "title-in"    # the city and the JSRF logo coming in
+anchor = "start"
+from_s = 0
+to_s = 10
+
+[[segment]]
+name = "title"       # the title loop with PRESS START
+anchor = "start"
+from_s = 10
+
+[profile]
+hz = 250
+delay_s = 45         # from process start: the sampler covers the title
+spin_functions = ["sub_001912A0", "sub_0013B180"]
+
+[[axis]]
+name = "scale"
+values = [1, 2, 3]
+config = "render.scale"
+stock = 1
+display = ["1x", "2x", "3x"]
+
+[[axis]]
+name = "aniso"
+values = [0, 16]
+config = "render.aniso"
+stock = 0
+display = ["aniso off", "aniso 16"]
+
+[hosts.mac]
+kind = "local"
+backend = "metal"
+env = { SDL_AUDIODRIVER = "dummy", SDL_AUDIO_DRIVER = "dummy" }
+
+[hosts.windows]
+kind = "windows"
+backend = "d3d11"
+
+# The PC shaped like the Deck's CPU (toolkit docs/runtime/profiling.md,
+# The tracker item): 4 cores with SMT, and the walker's ack nap as under Wine. The
+# GPU stays the PC's: compare the walker, not the GPU figures. Run it with
+# `windows --host windows-decklike`, which reads a [windows-decklike] table
+# (exe, dirs) from the --local TOML, not the [windows] one.
+[hosts.windows-decklike]
+kind = "windows"
+backend = "d3d11"
+env = { RECOMP_DEBUG = "host_cpus=0xFF,kick_nap=delay" }
+
+[hosts.deck]
+kind = "proton"
+backend = "d3d11"
+profile = { hz = 100 }

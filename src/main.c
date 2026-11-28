@@ -64,6 +64,13 @@
 #ifdef RECOMP_ENV_HAVE_ENHANCE_KEYS   /* the toolkit's opt-in enhancements layer */
 #include "enhance.h"
 #include "enhance_cfg.h"
+#if defined(__has_include)
+#  if __has_include("mod.h")   /* a toolkit with the mod API (orbit_cam) */
+#    include "mod.h"
+#    include "mods/orbit_cam.h"
+#    define JSRF_HAVE_MODS 1
+#  endif
+#endif
 #endif
 
 /*
@@ -886,8 +893,10 @@ static int host_main(void)
 
     /* Step 5: Set game directory for file I/O path translation. A NULL save
      * dir (RECOMP_HDD_DIR unset) puts saves and partition images in the
-     * toolkit's default place (beside the game on Windows, $XDG_DATA_HOME or
-     * ~/.local/share elsewhere). */
+     * toolkit's default place, one per title: xboxrecomp/<title id> under
+     * %LOCALAPPDATA% on Windows, $XDG_DATA_HOME or ~/.local/share elsewhere.
+     * Its first run copies this title's saves once from the shared xboxrecomp
+     * root that older toolkits used, which it leaves as it was. */
     {
         extern void xbox_path_init(const char *game_dir, const char *save_dir);
         xbox_path_init(game_dir, hdd_dir);
@@ -1019,10 +1028,25 @@ static BOOL load_xbe(const char *path, void **out_data, size_t *out_size)
  * hides, so on by default; 0 runs the original read. fix.mission_buffer
  * (fixes/mission_buffer.c) keeps a loader release from freeing the
  * mission buffer the type-0 list still owns, the free behind that record;
- * on by default for the same reason, 0 runs the original free. Without the
- * layer only the environment sets them. */
-extern int jsrf_fix_dj_stage_word;   /* fixes/dj_stage_word.c */
-extern int jsrf_fix_mission_buffer;  /* fixes/mission_buffer.c */
+ * on by default for the same reason, 0 runs the original free.
+ * fix.adx_helper_yield (fixes/adx_helper_yield.c) has CRI ADX's
+ * lock helper yield its host core while it idles, where guest priorities do
+ * not exclude (Wine, macOS); on by default, since on the one pinned guest
+ * core the helper otherwise takes about half of it from the main thread; 0
+ * runs the original spin. Without the layer only the environment sets
+ * them. */
+extern int jsrf_fix_dj_stage_word;      /* fixes/dj_stage_word.c */
+extern int jsrf_fix_mission_buffer;     /* fixes/mission_buffer.c */
+extern int jsrf_fix_adx_helper_yield;   /* fixes/adx_helper_yield.c */
+
+/* The ADX helper's yield (fixes/adx_helper_yield.c): defined here, where
+ * the host headers are, so the fix and its test need none. SwitchToThread
+ * takes no lock (sched_yield in the POSIX shim, NtYieldExecution under
+ * Wine), so the ADX unlock may suspend the helper inside it. */
+void jsrf_host_yield(void)
+{
+    SwitchToThread();
+}
 
 #ifndef RECOMP_ENV_HAVE_ENHANCE_KEYS
 /* The words enhance_cfg_bool takes, so without the layer "false" or "off"
@@ -1045,6 +1069,19 @@ static int env_bool_word(const char *v)
 static void host_enhance_init(void)
 {
 #ifdef RECOMP_ENV_HAVE_ENHANCE_KEYS
+#ifdef JSRF_HAVE_MODS
+    static const struct xbox_mod *mods[2];
+    int n = 0;
+
+    /* orbit_cam (mods/orbit_cam.c) is a mod: its table goes to the layer
+     * before xbox_enhance_init, which runs its init last and reads its
+     * settings there. A NULL entry ends the table, so a mod is added only
+     * when built (NULL before the mod API version it needs). */
+    if ((mods[n] = orbit_cam_mod()) != NULL)
+        n++;
+    mods[n] = NULL;
+    xbox_mod_register_table(mods);
+#endif
     xbox_enhance_init(".", NULL);
     enhance_cfg_bind_env("fix.dj_stage_word", RENV_FIX_DJ_STAGE_WORD);
     jsrf_fix_dj_stage_word = enhance_cfg_bool("fix.dj_stage_word", 1);
@@ -1054,6 +1091,10 @@ static void host_enhance_init(void)
     jsrf_fix_mission_buffer = enhance_cfg_bool("fix.mission_buffer", 1);
     fprintf(stderr, "[ENHANCE] fix.mission_buffer=%s\n",
             jsrf_fix_mission_buffer ? "on" : "off");
+    enhance_cfg_bind_env("fix.adx_helper_yield", RENV_FIX_ADX_HELPER_YIELD);
+    jsrf_fix_adx_helper_yield = enhance_cfg_bool("fix.adx_helper_yield", 1);
+    fprintf(stderr, "[ENHANCE] fix.adx_helper_yield=%s\n",
+            jsrf_fix_adx_helper_yield ? "on" : "off");
     enhance_cfg_report_unused();
     fflush(stderr);
 #else
@@ -1068,6 +1109,12 @@ static void host_enhance_init(void)
         int b = v ? env_bool_word(v) : -1;
         if (b >= 0)
             jsrf_fix_mission_buffer = b;
+    }
+    {
+        const char *v = recomp_env(RENV_FIX_ADX_HELPER_YIELD);
+        int b = v ? env_bool_word(v) : -1;
+        if (b >= 0)
+            jsrf_fix_adx_helper_yield = b;
     }
 #endif
 }
