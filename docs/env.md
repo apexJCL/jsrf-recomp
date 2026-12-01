@@ -25,6 +25,7 @@ beside `RECOMP_CONFIG=none`), so they never run with the menu or the strip.
 | `storage.ram_cache` | `RECOMP_STORAGE_RAM_CACHE` | `true` (the toolkit's default too) | The cache partition (`Z:`, `Partition3`-`5`) lives in memory, capped at the stock 750 MB, seeded read-only from `<hdd>/Cache` and never written back. `false` (or the variable `0`) puts the files in `<hdd>/Cache` as stock. The start log says `[FILE] ram cache: on, ...` at the first file call |
 | `[input.actions]` | (none) | `menu.open = ["F10", "guide+a", "paddle1", "back+left_thumb@400"]`, `overlay.stats = "F3"` | The host actions' bindings. A player's line for an action replaces the shipped one whole. The toolkit refuses a key the game's `[input.bindings]` uses, with an `[INPUT] action ...` line |
 | (none) | `RECOMP_DEBUG=run_ahead` | `0` (game default in `src/env/recomp_env_game.h`; the toolkit's default is `64`) | The KickOff lockstep, kept only for the goldens' flip-timed dogenzaka captures, which land one flip off with run-ahead on. `RECOMP_DEBUG=run_ahead=64` is the A/B |
+| (none) | `RECOMP_NT_VA_ALIGN` | `4096` (game default in `src/main.c`; the toolkit's default is `65536`, the console's) | The alignment of an address `NtAllocateVirtualMemory` chooses. At 64 KB each of JSRF's ~190 page-sized requests while loading a stage takes a 64 KB stride of the heap, and Dogenzaka's 3 MB `CarObj01.dat` buffer finds no free run: the game writes `JSRF_FATAL.ERR` and stops on "Now Loading". `RECOMP_NT_VA_ALIGN=65536` is the A/B |
 
 ## Toolkit keys the launcher sets
 

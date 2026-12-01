@@ -763,6 +763,18 @@ static int host_main(void)
     if (!recomp_env(RENV_HEAP_RECLAIM))
         recomp_env_set(RENV_HEAP_RECLAIM, "1");
 
+    /* Page-align the addresses NtAllocateVirtualMemory chooses
+     * (RECOMP_NT_VA_ALIGN). The toolkit aligns them to 64 KB as the console
+     * does (upstream 58b2b7b2, for Unreal Engine 2), but here the address is
+     * heap: JSRF's ~190 page-sized requests while loading a stage each took a
+     * 64 KB stride, and at Dogenzaka 17.9 MB was free with no run over
+     * 3008 KB, so the 3 MB CarObj01.dat buffer failed, the game wrote
+     * JSRF_FATAL.ERR and stopped on "Now Loading". JSRF is not an Unreal
+     * title and ran page-aligned until the v0.18 merge. An explicit
+     * RECOMP_NT_VA_ALIGN still wins (65536 for the A/B). */
+    if (!recomp_env(RENV_NT_VA_ALIGN))
+        recomp_env_set(RENV_NT_VA_ALIGN, "4096");
+
     /* Step 3: Initialize Xbox memory layout */
     printf("Initializing Xbox memory layout...\n");
     if (!xbox_MemoryLayoutInit(xbe_data, xbe_size)) {

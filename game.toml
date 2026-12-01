@@ -23,8 +23,8 @@ title = "Jet Set Radio Future"
 # The xboxrecomp-cli ./skates runs: the bootstrap clones it at this release
 # tag (or commit) when it finds none; with both, the commit locks the tag.
 # `skates pins refresh` prints the newest release.
-tag = "v0.23.0"
-commit = "e40187fceae835266125d77e64bf28070be77b4a"
+tag = "v0.24.0"
+commit = "61c54eb11033c3927b8aa22ba4db9942b547baad"
 url = "https://github.com/apexJCL/xboxrecomp-cli.git"
 
 [toolkit]
@@ -32,8 +32,8 @@ url = "https://github.com/apexJCL/xboxrecomp-cli.git"
 # release tag pins it too: tag = "..." (branch is then optional).
 url = "https://github.com/apexJCL/xboxrecomp.git"
 branch = "blinx2/portability"
-tag = "blinx2-v0.16.0"
-commit = "aa4fdc289af3d808feffa07ec66435da28ab855d"
+tag = "blinx2-v0.17.0"
+commit = "37c06e68865042d4874c0c79c3e7f06a05e312ed"
 
 [mods]
 # The hook slots of mod.orbit_cam (src/mods/orbit_cam.c; openspec change

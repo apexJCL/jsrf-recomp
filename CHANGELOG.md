@@ -8,6 +8,32 @@ Removed). .github/workflows/release-wizard.yml stops when the tag has none.
 
 ## [Unreleased]
 
+## [2026.12.0] - 2026-12-01
+
+**Dogenzaka Hill loads again.**
+
+### Fixed
+
+- **No more stall on "Now Loading" before Dogenzaka Hill.** The toolkit's
+  upstream merge aligned the game's memory requests to 64 KB, which
+  fragmented its heap until the stage no longer fit. The game now asks
+  for page alignment (`RECOMP_NT_VA_ALIGN=4096`); a value you set wins.
+
+Known issue: the reference test still flags a visual difference on
+Dogenzaka Hill now and then.
+
+### For developers
+
+- **Pins:** xboxrecomp-cli v0.24.0 and toolkit blinx2-v0.17.0, up from
+  v0.23.0 and blinx2-v0.16.0 (2026.11.3).
+- **Toolkit blinx2-v0.17.0:** upstream xboxrecomp v0.18.0 merged (its
+  x86-64 MMIO forms, the `+inf` w rule, heap split and 64 KB VA
+  alignment by default); mod API v11 (`input_watch`, `placement_delta`,
+  `file_watch`); `RECOMP_NT_VA_ALIGN`; Hor+ post passes over the whole
+  wide frame; `RECOMP_TRACE=skip`; `prof_buckets.py --top`.
+- The game's own present shaders call is gone: the toolkit stages
+  librashader and the presets itself.
+
 ## [2026.11.3] - 2026-11-27
 
 **Jet Set Radio Future, from the title screen into the garage and out
