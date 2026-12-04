@@ -12,12 +12,6 @@
 # save = "hdd" points RECOMP_SAVE_DIR at that copy. The save never goes to
 # the PC or the Mac, so the scene has no other host.
 #
-# save = "hdd" needs xboxrecomp-cli a9c0b97 or later. The CLI pinned in
-# game.toml (v0.21.0) predates it and ignores the key without a word: the
-# run then boots on an empty save dir and the replay drives the title.
-# Until the pin moves, run bench-matrix with
-# XBOXRECOMP_CLI_DIR=<workspace>/xboxrecomp-cli in the command's env.
-#
 # The replay is timed by flip (pad_record's f<flip> steps), so its content
 # lands on the same guest flips in every run, slow or fast, cold or warm.
 # The segments below are cut by flip for that reason; bench-matrix's own

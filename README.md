@@ -15,7 +15,7 @@ Steam Deck. No emulator, and no disc in a drive once it is built.
 > | Your computer | Download |
 > |---|---|
 > | Windows 10 or 11 (x86-64) | `skates-wizard-<version>-windows-x64.zip` |
-> | Mac (Apple silicon) | `skates-wizard-<version>-macos.zip` |
+> | Mac (Apple silicon) | `skates-wizard-<version>-macos-arm64.zip` |
 > | Steam Deck or Linux PC | `skates-wizard-<version>-linux-x64.tar.gz` |
 <!-- /xbr:readme:download -->
 
@@ -108,8 +108,8 @@ hidden unless both games get the same `RECOMP_HDD_DIR` (`docs/env.md`).
 
 F10 on the keyboard (Guide+A, or Back+L3 held on a pad) opens a menu over
 the game while it keeps running. Its pages: Render (scale, aspect,
-filtering), Shaders, Mods, Stats and Controls. Most settings apply at once;
-Save keeps what you changed.
+filtering), Shaders, Audio (volume), Mods, Stats and Controls. Most
+settings apply at once; Save keeps what you changed.
 
 ![The in-game menu's Render page over the VS mode stage select](docs/images/menu.png)
 
@@ -128,6 +128,7 @@ the option; most apply at once, and Save keeps them for the next start.
 | **2D on guest grid** | Render | Keeps 2D art on the Xbox's pixel grid at render scale 2 and up, so tiled menus and HUD show no seams. | off |
 | **Scaling filter** | Render | How the picture is stretched to the window: nearest is crisp, linear smooth, integer whole multiples only. | nearest |
 | **Profile** | Shaders | A shader over the picture: crt-lottes, crt-lottes-fast or crt-hyllian for an old TV's look, fsr to upscale. | Off |
+| **Orbit camera** | Mods | The right stick turns and tilts the chase camera, which fades back behind you as you skate; first person moves to a button. | off |
 
 #### Render scale
 

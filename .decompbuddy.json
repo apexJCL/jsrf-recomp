@@ -1,0 +1,5 @@
+{
+  "title": "Jet Set Radio Future",
+  "description": "A native port of Jet Set Radio Future (original Xbox) for Windows, the Steam Deck and macOS, made by static recompilation.",
+  "install_notes": "Download the Jet Set Radio Future build wizard for your system from the releases page and run it. It builds the game on your computer from your own Jet Set Radio Future disc: an Xbox disc image (.iso) or its extracted folder. No game files are included or downloaded: you need your own copy."
+}
