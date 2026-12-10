@@ -1,5 +1,6 @@
 {
   "title": "Jet Set Radio Future",
-  "description": "A native port of Jet Set Radio Future (original Xbox) for Windows, the Steam Deck and macOS, made by static recompilation.",
+  "description": "Jet Set Radio Future as a native program for Windows and Apple silicon Macs, and through Proton on a Steam Deck or Linux PC, built from your own disc by static recompilation. An early port: it boots to the title, goes into the garage and out onto Dogenzaka Hill with a controller. On top: an orbit camera on the right stick, the game's own sound mix on the emulated audio DSP, widescreen that shows more, up to 4x render scale, anisotropic filtering, CRT and FSR shaders, and an in-game menu.",
+  "art": "docs/images/hero.png",
   "install_notes": "Download the Jet Set Radio Future build wizard for your system from the releases page and run it. It builds the game on your computer from your own Jet Set Radio Future disc: an Xbox disc image (.iso) or its extracted folder. No game files are included or downloaded: you need your own copy."
 }

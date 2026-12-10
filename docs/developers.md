@@ -53,8 +53,8 @@ holds at the best settings it keeps up with.
 
 | Component | Pinned at | Where |
 |---|---|---|
-| xboxrecomp-cli (`xbr`) | tag `v0.25.0`, commit `4bdc6ea` | `game.toml` `[cli]` |
-| xboxrecomp toolkit (fork) | tag `blinx2-v0.17.2`, commit `05d167d`, branch `blinx2/portability` | `game.toml` `[toolkit]` |
+| xboxrecomp-cli (`xbr`) | tag `v0.28.0`, commit `08c99a3` | `game.toml` `[cli]` |
+| xboxrecomp toolkit (fork) | tag `blinx2-v0.17.5`, commit `f3ed095`, branch `blinx2/portability` | `game.toml` `[toolkit]` |
 | llvm-mingw | `20260922` | `game.toml` `[toolchain]` |
 
 `./skates doctor` reports what is in use and whether it is the pin.

@@ -27,8 +27,8 @@ title = "Jet Set Radio Future"
 # The xboxrecomp-cli ./skates runs: the bootstrap clones it at this release
 # tag (or commit) when it finds none; with both, the commit locks the tag.
 # `skates pins refresh` prints the newest release.
-tag = "v0.25.0"
-commit = "4bdc6ea5444d72f7ff8d6d871b8a8da0310ca619"
+tag = "v0.28.0"
+commit = "08c99a3aa36ff86ca15f297b58ca379abe01bde2"
 url = "https://github.com/apexJCL/xboxrecomp-cli.git"
 
 [toolkit]
@@ -36,8 +36,8 @@ url = "https://github.com/apexJCL/xboxrecomp-cli.git"
 # release tag pins it too: tag = "..." (branch is then optional).
 url = "https://github.com/apexJCL/xboxrecomp.git"
 branch = "blinx2/portability"
-tag = "blinx2-v0.17.2"
-commit = "05d167df4958b1e6558c1abf979fceaa66a23d19"
+tag = "blinx2-v0.17.5"
+commit = "f3ed095e43101f2f453abc004551174ecd2b7bd7"
 
 [toolchain]
 # The llvm-mingw release the windows target cross-compiles with, on every host.
@@ -59,6 +59,9 @@ spin_waits = "config/spin_waits.json"
 # The toolkit's icall_feedback database belongs to another game: off.
 icall_seeds = false
 exclude_manual = "src/recomp_manual.c"
+# This game's guest threading is settled, so analyze prints only the
+# one-line CRI ADX finding, not the porter's notice (CLI v0.22.0+).
+adx_notice = false
 
 [pipeline.disasm]
 # Every code section: without the XDK sections (D3D, DSOUND, XGRPH, ...)
@@ -143,6 +146,19 @@ status = "released"
 # listed on its own; [package] targets (what gets packaged) stays apart.
 targets = ["Windows", "macOS", "Linux"]
 
+# The DecompBuddy listing (.decompbuddy.json at the public repo's root,
+# written by every export): the README's pitch and its hero shot.
+[public.decompbuddy]
+description = """\
+Jet Set Radio Future as a native program for Windows and Apple silicon \
+Macs, and through Proton on a Steam Deck or Linux PC, built from your \
+own disc by static recompilation. An early port: it boots to the title, \
+goes into the garage and out onto Dogenzaka Hill with a controller. On \
+top: an orbit camera on the right stick, the game's own sound mix on the \
+emulated audio DSP, widescreen that shows more, up to 4x render scale, \
+anisotropic filtering, CRT and FSR shaders, and an in-game menu."""
+art = "docs/images/hero.png"
+
 # The player's build wizard (needs [package]): `skates wizard build` makes
 # its Windows, macOS and Linux downloads for a release tag, and
 # .github/workflows/release-wizard.yml attaches them to the release. See
@@ -156,6 +172,17 @@ targets = ["windows", "steamos", "macos"]
 # No [[wizard.fetch]] entries: the clone carries everything else the build
 # needs, and the CLI fetches the toolkit, llvm-mingw and NSIS itself by
 # the pins in [cli], [toolkit] and its setup-pins.json.
+
+# The RecompLauncher setup screen (recomplauncher.json in each wizard
+# archive). The dumps are Redump's, read from each disc's page on
+# 2026-12-04; a copy that matches none still builds.
+[wizard.launcher]
+
+# https://redump.org/disc/53051/
+[[wizard.launcher.dumps]]
+name = "JSRF: Jet Set Radio Future (USA)"
+size = 7825162240
+crc32 = "b2a882df"
 
 # The wizard's open-source credits (xboxrecomp-cli docs/wizard.md,
 # Credits): this repo is mine, listed first, before the CLI's repos.

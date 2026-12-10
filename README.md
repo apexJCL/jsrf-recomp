@@ -1,10 +1,60 @@
 # Jet Set Radio Future
 
-*Jet Set Radio Future* is an Xbox skating game. This project turns your
-own copy of the Xbox disc into a game that runs on Windows, a Mac or a
-Steam Deck. No emulator, and no disc in a drive once it is built.
+<!-- xbr:badges -->
+[![Release](https://img.shields.io/github/v/release/apexJCL/jsrf-recomp)](https://github.com/apexJCL/jsrf-recomp/releases/latest) ![Windows](https://img.shields.io/badge/Windows-x64-0078D6) ![macOS](https://img.shields.io/badge/macOS-Apple%20silicon-000000?logo=apple) ![Linux](https://img.shields.io/badge/Linux-testing-FCC624?logo=linux&logoColor=black) ![Steam Deck](https://img.shields.io/badge/Steam%20Deck-Proton-1A9FFF?logo=steamdeck)
+<!-- /xbr:badges -->
 
 ![A grind through the crowd in the attract demo, at render scale 3, on a Mac](docs/images/hero.png)
+
+A static recompilation of the Xbox's *Jet Set Radio Future*: the game's
+own code, turned into a native program for Windows and the Mac, which also
+runs on a Steam Deck or a Linux PC through Proton (a native Linux build is
+in testing), all built from your own disc. It needs no disc in a drive once
+it is built, draws sharper and wider than the Xbox did, and keeps the
+game's own sound mix.
+
+**An early port:** it boots to the title screen, and with a controller it
+goes into the garage and out onto Dogenzaka Hill. A full play-through has
+not been tried yet ([Status](#status)).
+
+## Highlights
+
+- **Orbit camera:** the right stick swings the chase camera around your
+  skater, a full 360 degrees while you skate, and it eases back behind you
+  (a mod, off until you turn it on).
+- **The game's own sound mix:** its sound programs run on the emulated Xbox
+  audio DSP, with the reverb and effect sends the game asked for, not a
+  plain stereo fold.
+- **Widescreen that shows more:** 16:9, 16:10 or 21:9 widen the view at
+  the sides instead of stretching the 4:3 picture.
+- **Render scale with no fixed top:** the 3D at 2560x1920 at 4x, and
+  higher where your GPU allows, instead of the Xbox's 640x480, changed
+  live from the menu.
+- **Sharper streets:** anisotropic filtering up to 16x keeps the paving
+  and walls crisp where they run away from the camera.
+- **CRT and upscaling shaders:** crt-lottes and crt-hyllian for an old
+  TV's scanlines, fsr to upscale, and profiles of your own.
+- **An in-game menu:** F10, Guide+A or Back+L3 opens it over the running
+  game; the pad drives every page, and Save keeps only what you changed.
+- **Plays with a controller:** use a pad on every platform, rebind the
+  host actions in the menu, and use Back+L3 on a Steam Deck.
+- **A stats strip:** F3 shows fps, frame time, pacing, scale and backend in
+  a corner of the window.
+- **Your saves, kept per game:** an installed game keeps its saves in its
+  own folder, next to its settings and logs.
+
+Every enhancement is off, or at the Xbox's setting, until you change it:
+out of the box the game draws as it did on the console
+([Mods and enhancements](#mods-and-enhancements)).
+
+![The city behind a skater at render scale 1, as on the Xbox, and at render scale 3: the skater, the signs and the building edges are sharp at 3](docs/images/pair-scale.png)
+
+![The street in the attract demo at 4:3, as on the Xbox, and at 16:9, which shows more at the sides](docs/images/pair-aspect.png)
+
+## Get started
+
+You need your own copy of the game: there is no game data or game code in
+this repository or its releases.
 
 <!-- xbr:readme:download -->
 > [!TIP]
@@ -18,9 +68,6 @@ Steam Deck. No emulator, and no disc in a drive once it is built.
 > | Mac (Apple silicon) | `skates-wizard-<version>-macos-arm64.zip` |
 > | Steam Deck or Linux PC | `skates-wizard-<version>-linux-x64.tar.gz` |
 <!-- /xbr:readme:download -->
-
-**No game is included.** You need your own copy of Jet Set Radio Future; everything the
-builder makes from it stays on your machines.
 
 <!-- xbr:readme:release -->
 > [!IMPORTANT]
@@ -69,15 +116,15 @@ route: [docs/playing.md](docs/playing.md#build-the-game).
 
 ## Status
 
-**An early port.** On all three platforms the game boots past the logos
-to the title screen, and with a controller it goes into the garage and
-out onto Dogenzaka Hill. A full play-through has not been tried.
+On Windows, the Mac and the Steam Deck the game boots past the logos to
+the title screen, and with a controller it goes into the garage and out
+onto Dogenzaka Hill. The native Linux build is still in testing.
 
 | You play on | Graphics | State |
 |---|---|---|
 | Windows 10 or 11 | Direct3D 11 | Played by hand, at a stable frame rate. |
 | Steam Deck, Linux (Proton) | Direct3D 11 (DXVK) | Tested: title screen, the garage and Dogenzaka Hill. |
-| Steam Deck, Linux (native, testing) | Direct3D 11 (DXVK-native, Vulkan) | Builds with `skates package linux`; boots to the title and the attract demo. Shader presets work as on Windows, except that in Steam's Game Mode they draw at the game's 640x480 and gamescope scales the result, so CRT presets show moiré there; `RECOMP_PRESENT_SURFACE=window` in `config/launch.env` draws them at the window's size instead. The keyboard is off by default, as on Windows; `RECOMP_KEYBOARD=1` in `config/launch.env` turns it on. Not in the wizard yet. |
+| Steam Deck, Linux (native, testing) | Direct3D 11 (DXVK-native, Vulkan) | Builds with `skates package linux`; boots to the title and the attract demo. Not in the wizard yet. Shader presets in Game Mode and the keyboard: [docs/playing.md](docs/playing.md#platforms). |
 | Mac (Apple silicon) | Metal | Tested: title screen, the garage and Dogenzaka Hill. |
 
 Top known issues (all of them: [docs/playing.md](docs/playing.md#known-issues)):
@@ -86,17 +133,10 @@ Top known issues (all of them: [docs/playing.md](docs/playing.md#known-issues)):
 
 ## Saves
 
-An installed game keeps its saves in its own `hdd/` folder (its launcher sets
-`RECOMP_HDD_DIR`). Run without the launcher, the game uses the toolkit's
-hard disk, one per title: `%LOCALAPPDATA%\xboxrecomp\<title id>` on Windows
-(inside the Wine prefix under Proton), `~/.local/share/xboxrecomp/<title id>`
-(`$XDG_DATA_HOME`) elsewhere. Its first run copies this game's saves once
-from the shared `xboxrecomp` folder that older builds used, and leaves that
-folder as it was. Each game then sees only its own disk, so another game's
-saves (a prequel's, which a sequel may look for to unlock a bonus) are
-hidden unless both games get the same `RECOMP_HDD_DIR` (`docs/env.md`).
+An installed game keeps its saves in its own `hdd/` folder; where they go
+without the launcher: [docs/playing.md](docs/playing.md#saves).
 
-## Showcase
+## Features in detail
 
 ![A skater flies past the 736 building](docs/images/demo-736.png)
 
@@ -121,7 +161,7 @@ the option; most apply at once, and Save keeps them for the next start.
 
 | Mod | Menu page | What it does | Default |
 |---|---|---|---|
-| **Render scale** | Render | Draws the 3D at 1 to 4 times the Xbox's 640x480: sharper, slower. | 1 |
+| **Render scale** | Render | Draws the 3D at a whole multiple of the Xbox's 640x480, with no fixed top: sharper, slower. | 1 |
 | **Aspect ratio** | Render | Widescreen: 16:9, 16:10 or 21:9 show more at the sides instead of stretching the picture (from the next start). | 4:3 |
 | **Anisotropic filtering** | Render | Sharper ground and walls seen at a slant: 2, 4, 8 or 16. | 0 |
 | **Overscan crop** | Render | Crops the border an old TV hid, and zooms the rest (4:3 only). | 0 |
@@ -133,16 +173,14 @@ the option; most apply at once, and Save keeps them for the next start.
 #### Render scale
 
 The Xbox drew every game at 640x480. Render scale 3 draws the 3D at
-1920x1440; Render > Render scale changes it while you play.
-
-![The city behind a skater at render scale 1, as on the Xbox, and at render scale 3: the skater, the signs and the building edges are sharp at 3](docs/images/pair-scale.png)
+1920x1440; Render > Render scale changes it while you play (pictured in
+[Highlights](#highlights)).
 
 #### Aspect ratio
 
 Render > Aspect ratio > 16:9 keeps the game's height of view and shows
-more at the sides; it takes effect at the next start.
-
-![The street in the attract demo at 4:3, as on the Xbox, and at 16:9, which shows more at the sides](docs/images/pair-aspect.png)
+more at the sides; it takes effect at the next start (pictured in
+[Highlights](#highlights)).
 
 #### Anisotropic filtering
 
@@ -207,7 +245,7 @@ The rest: [docs/playing.md](docs/playing.md#troubleshooting).
 ## Report a bug
 
 [Open a bug report](https://github.com/apexJCL/jsrf-recomp/issues/new?template=bug_report.yml):
-the form asks for what we need (your game version, the build version, where
+the form asks for what I need (your game version, the build version, where
 you play, your settings and the logs). Never attach game files, a disc
 image, a save or a built bundle. Problems with the wizard or the `./skates`
 commands themselves go to
@@ -230,7 +268,8 @@ This repository contains **no game data and no game code**: no game files,
 assets or saves, and no lifted (recompiled) game code. `src/recomp/gen/` is
 generated on your machine by the pipeline and is never committed.
 
-To build it you need your own legally obtained copy of Jet Set Radio Future. The game and its assets belong to their respective owners; this
+To build it you need your own legally obtained copy of Jet Set Radio
+Future. The game and its assets belong to their respective owners; this
 project is not affiliated with them.
 A bundle made by `skates package` contains your copy of the game and code
 generated from it: it is for your own machines only, and is not yours to
